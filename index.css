@@ -19,13 +19,16 @@ body {
 .container {
   position: relative;
   width: 100%;
-  height: 85vh;
+  height: 100vh;
 }
 
 /* CARTAS ARRASTÁVEIS */
 .dragme {
   position: absolute;
   cursor: move;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
   width: 246px;
   max-width: 100%;
   height: auto;
@@ -71,32 +74,51 @@ body {
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
 }
 
-/* BOTÃO DE PRÓXIMA PÁGINA */
+/* BOTÃO DE PRÓXIMA PÁGINA (com anel de contagem de 20s) */
 .linkContainer {
   position: fixed;
-  right: 10px;
+  right: 14px;
   top: 50%;
   transform: translateY(-50%);
   padding: 0;
-  text-align: right;
+  z-index: 50;
 }
 
 .link {
-  width: 58px;
-  height: 58px;
+  --tempo: 20s;
+  width: 72px;
+  height: 72px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.65);
+  background: #ffffff;
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.15);
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, opacity 0.4s ease;
 }
 
-.link:hover {
-  transform: scale(1.08);
-  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.22);
+.link .seta { display: block; }
+.link .trilho { fill: none; stroke: #e3e8ee; stroke-width: 5; }
+.link .progresso {
+  fill: none; stroke: #6bbf6b; stroke-width: 5; stroke-linecap: round;
+  stroke-dasharray: 195;
+  stroke-dashoffset: 195;
+  transform: rotate(-90deg); transform-origin: 36px 36px;
 }
+.link .seta-forma {
+  fill: none; stroke: #3a6b3a; stroke-width: 7;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+
+.link.bloqueado { opacity: 0.45; cursor: not-allowed; pointer-events: auto; }
+.link.bloqueado .progresso { animation: encher var(--tempo) linear forwards; }
+.link.bloqueado .seta-forma { stroke: #9aa5a0; }
+@keyframes encher { from { stroke-dashoffset: 195; } to { stroke-dashoffset: 0; } }
+
+.link.liberado .progresso { stroke-dashoffset: 0; }
+.link.liberado { animation: pulsa 1.6s ease-in-out 3; }
+.link.liberado:hover { transform: scale(1.08); box-shadow: 0 14px 30px rgba(0, 0, 0, 0.22); }
+@keyframes pulsa { 0%,100% { transform: scale(1); } 50% { transform: scale(1.1); } }
 
 /* BOTÃO INICIAL (home) */
 .linkinicio {
@@ -108,4 +130,17 @@ body {
 .linkinicio img {
   height: auto;
   display: block;
+}
+
+/* CARTA SELECIONADA (clicar na carta e depois no lugar) */
+.dragme.selecionada {
+  outline: 5px solid #6bbf6b;
+  box-shadow: 0 0 0 10px rgba(107, 191, 107, 0.30), 0 14px 30px rgba(0, 0, 0, 0.18);
+  transform: scale(1.03);
+  z-index: 50;
+}
+
+/* movimento suave quando a carta é colocada por clique ou encaixe */
+.dragme.suave {
+  transition: left 0.28s ease, top 0.28s ease, transform 0.15s ease, box-shadow 0.15s ease;
 }

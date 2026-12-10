@@ -18,148 +18,241 @@
 
   <div class="linkContainer">
     <a class="link" href="./page9.html">
-      <img src="./outros/7604747.png" width="45%" alt="próximo">
+      <svg class="seta" viewBox="0 0 72 72" width="72" height="72" aria-label="próximo">
+        <circle class="trilho" cx="36" cy="36" r="31"/>
+        <circle class="progresso" cx="36" cy="36" r="31"/>
+        <path class="seta-forma" d="M28 22 L46 36 L28 50" />
+      </svg>
     </a>
   </div>
 
 <script>
-let highestZ = 10;
-let drag = false;
-let dragTarget = null;
-let offsetX, offsetY, coordX, coordY;
-let cards = [];
-let slots = [];
+var TEMPO_BLOQUEIO = 20; // segundos com o botão de próximo inativo
 
+var highestZ = 10;
+var drag = false;
+var dragTarget = null;
+var moved = false;
+var startX0, startY0, offsetX, offsetY, coordX, coordY;
+var cards = [];
+var slots = [];
+var selecionada = null;
+var snapThreshold = 140;
+var slotW = 230, slotH = 235;
+
+/* ---------- layout: cartas o maior possível para a tela ---------- */
 function calcularSlots() {
-  const baseCardWidth = 230;
-  const gapX = 44;
-  const gapY = 210;
-  const margem = 60;
-  const startY = 150;
+  var W = window.innerWidth, H = window.innerHeight;
+  var n = cards.length;
+  var rows = n > 4 ? 2 : 1;
+  var cols = Math.ceil(n / rows);
+  var gapX = Math.max(16, Math.min(36, W * 0.02));
+  var gapY = 26;
+  var margemEsq = 40, margemDir = 110;   // direita reservada ao botão de próximo
+  var razao = 1.02;                      // altura ≈ largura das figuras
 
-  const n = cards.length;
-  const rows = n > 4 ? 2 : 1;
-  const cols = Math.ceil(n / rows);
+  // algumas figuras têm fator de escala (data-scale); a caixa de cada posição
+  // acompanha o maior fator para as cartas nunca se sobreporem
+  var maxF = 1;
+  cards.forEach(function (c) { maxF = Math.max(maxF, parseFloat(c.dataset.scale) || 1); });
 
-  // largura da carta: só reduz se não couber na tela
-  let cardWidth = baseCardWidth;
-  const larguraNecessaria = cols * cardWidth + (cols - 1) * gapX + margem;
-  if (larguraNecessaria > window.innerWidth) {
-    cardWidth = Math.max(150, (window.innerWidth - margem - (cols - 1) * gapX) / cols);
-  }
+  var porLargura = (W - margemEsq - margemDir - (cols - 1) * gapX) / cols / maxF;
+  var porAltura = ((H - 80 - (rows - 1) * gapY) / rows) / razao / maxF;
+  var cardWidth = Math.max(100, Math.min(480, porLargura, porAltura));
+  var cardH = cardWidth * razao * maxF;
+  var caixaW = cardWidth * maxF;
+
   cards.forEach(function (c) {
     var fator = parseFloat(c.dataset.scale) || 1;
     c.style.width = (cardWidth * fator) + "px";
   });
 
+  var totalH = rows * cardH + (rows - 1) * gapY;
+  var startY = Math.max(24, (H - totalH) / 2);
+  var areaW = W - margemEsq - margemDir;
+
   slots = [];
   var restante = n;
   for (var r = 0; r < rows; r++) {
-    var itensNaLinha = Math.min(cols, restante);
-    var larguraLinha = itensNaLinha * cardWidth + (itensNaLinha - 1) * gapX;
-    var startX = (window.innerWidth - larguraLinha) / 2;
-    for (var c2 = 0; c2 < itensNaLinha; c2++) {
-      slots.push({ x: startX + c2 * (cardWidth + gapX), y: startY + r * gapY });
+    var itens = Math.min(cols, restante);
+    var larguraLinha = itens * caixaW + (itens - 1) * gapX;
+    var startX = margemEsq + (areaW - larguraLinha) / 2;
+    for (var k = 0; k < itens; k++) {
+      slots.push({ x: startX + k * (caixaW + gapX), y: startY + r * (cardH + gapY) });
     }
-    restante -= itensNaLinha;
+    restante -= itens;
   }
-  return { cardWidth: cardWidth, rows: rows };
+  slotW = caixaW; slotH = cardH;
+  return { cardWidth: caixaW, cardH: cardH };
 }
 
-function numerarSlots(rows, cardWidth) {
-  // Caixa do tamanho da carta atrás de cada posição, com o número no
-  // canto — mostra onde cada carta pode ir e a ordem de leitura.
+function numerarSlots(dim) {
   var container = document.querySelector(".container");
+  Array.from(container.querySelectorAll(".slot-caixa")).forEach(function (el) { el.remove(); });
   slots.forEach(function (s, i) {
     var caixa = document.createElement("div");
     caixa.className = "slot-caixa";
+    caixa.dataset.idx = i;
     caixa.style.left = s.x + "px";
     caixa.style.top = s.y + "px";
-    caixa.style.width = cardWidth + "px";
-    caixa.style.height = cardWidth + "px";
-
+    caixa.style.width = dim.cardWidth + "px";
+    caixa.style.height = dim.cardH + "px";
     var numero = document.createElement("div");
     numero.className = "slot-numero";
     numero.textContent = i + 1;
     caixa.appendChild(numero);
-
     container.appendChild(caixa);
   });
 }
 
+function montarLayout() {
+  var dim = calcularSlots();
+  snapThreshold = dim.cardWidth * 0.6;
+  numerarSlots(dim);
+  cards.forEach(function (c) { posicionar(c, parseInt(c.dataset.slot), false); });
+}
+
+/* ---------- mover cartas ---------- */
+function posicionar(card, idx, suave) {
+  if (suave) {
+    card.classList.add("suave");
+    setTimeout(function () { card.classList.remove("suave"); }, 320);
+  }
+  card.dataset.slot = idx;
+  // centraliza a carta dentro da caixa da posição
+  card.style.left = (slots[idx].x + (slotW - card.offsetWidth) / 2) + "px";
+  card.style.top = (slots[idx].y + (slotH - card.offsetHeight) / 2) + "px";
+}
+
+// coloca a carta no lugar idx; se estiver ocupado, as duas trocam de lugar
+function moverCarta(card, idx) {
+  var atual = parseInt(card.dataset.slot);
+  var ocupante = null;
+  cards.forEach(function (c) {
+    if (c !== card && parseInt(c.dataset.slot) === idx) ocupante = c;
+  });
+  if (ocupante) posicionar(ocupante, atual, true);
+  posicionar(card, idx, true);
+}
+
+function limparSelecao() {
+  if (selecionada) selecionada.classList.remove("selecionada");
+  selecionada = null;
+}
+
+function cliqueNaCarta(card) {
+  if (!selecionada) {
+    selecionada = card;
+    card.classList.add("selecionada");
+  } else if (selecionada === card) {
+    limparSelecao();
+  } else {
+    var destino = parseInt(card.dataset.slot);
+    var origem = selecionada;
+    limparSelecao();
+    moverCarta(origem, destino);
+  }
+}
+
 function startDrag(e) {
-  if (!e) e = window.event;
-  if (e.preventDefault) e.preventDefault();
-
-  let targ = e.target ? e.target : e.srcElement;
-  if (!targ.classList.contains("dragme")) return;
-
-  dragTarget = targ;
-  dragTarget.style.zIndex = ++highestZ;
-
-  offsetX = e.clientX;
-  offsetY = e.clientY;
-
-  coordX = parseInt(dragTarget.style.left || 0);
-  coordY = parseInt(dragTarget.style.top || 0);
-
-  drag = true;
+  var t = e.target;
+  if (t.classList && t.classList.contains("dragme")) {
+    e.preventDefault();
+    t.classList.remove("suave");
+    dragTarget = t;
+    moved = false;
+    startX0 = e.clientX; startY0 = e.clientY;
+    offsetX = e.clientX; offsetY = e.clientY;
+    coordX = parseInt(t.style.left || 0);
+    coordY = parseInt(t.style.top || 0);
+    drag = true;
+    try { t.setPointerCapture(e.pointerId); } catch (err) {}
+    return;
+  }
+  // clique numa caixa de posição com uma carta selecionada
+  var caixa = t.closest ? t.closest(".slot-caixa") : null;
+  if (caixa && selecionada) {
+    var origem = selecionada;
+    limparSelecao();
+    moverCarta(origem, parseInt(caixa.dataset.idx));
+  }
 }
 
 function dragDiv(e) {
   if (!drag || !dragTarget) return;
-  if (!e) e = window.event;
-
+  if (!moved) {
+    if (Math.hypot(e.clientX - startX0, e.clientY - startY0) < 8) return;
+    moved = true;
+    limparSelecao();
+    dragTarget.style.zIndex = ++highestZ;
+  }
   dragTarget.style.left = coordX + e.clientX - offsetX + "px";
   dragTarget.style.top  = coordY + e.clientY - offsetY + "px";
 }
 
-let snapThreshold = 140;
-
 function stopDrag() {
   if (dragTarget) {
-    var curX = parseInt(dragTarget.style.left || 0);
-    var curY = parseInt(dragTarget.style.top || 0);
-    var melhorIdx = -1, melhorDist = 99999;
-    slots.forEach(function (s, idx) {
-      var d = Math.hypot(curX - s.x, curY - s.y);
-      if (d < melhorDist) { melhorDist = d; melhorIdx = idx; }
-    });
-    if (melhorIdx !== -1 && melhorDist < snapThreshold) {
-      var slotAtual = dragTarget.dataset.slot;
-      var ocupante = null;
-      cards.forEach(function (c) {
-        if (c !== dragTarget && String(c.dataset.slot) === String(melhorIdx)) ocupante = c;
+    if (!moved) {
+      cliqueNaCarta(dragTarget);
+    } else {
+      var curX = parseInt(dragTarget.style.left || 0) + dragTarget.offsetWidth / 2;
+      var curY = parseInt(dragTarget.style.top || 0) + dragTarget.offsetHeight / 2;
+      var melhorIdx = -1, melhorDist = 99999;
+      slots.forEach(function (s, idx) {
+        var d = Math.hypot(curX - (s.x + slotW / 2), curY - (s.y + slotH / 2));
+        if (d < melhorDist) { melhorDist = d; melhorIdx = idx; }
       });
-      if (ocupante) {
-        ocupante.dataset.slot = slotAtual;
-        ocupante.style.left = slots[slotAtual].x + "px";
-        ocupante.style.top = slots[slotAtual].y + "px";
+      if (melhorIdx !== -1 && melhorDist < snapThreshold) {
+        moverCarta(dragTarget, melhorIdx);
+      } else {
+        posicionar(dragTarget, parseInt(dragTarget.dataset.slot), true); // volta ao lugar
       }
-      dragTarget.dataset.slot = melhorIdx;
-      dragTarget.style.left = slots[melhorIdx].x + "px";
-      dragTarget.style.top = slots[melhorIdx].y + "px";
     }
   }
   drag = false;
   dragTarget = null;
 }
 
+/* ---------- botão de próximo: inativo por TEMPO_BLOQUEIO segundos ---------- */
+function iniciarBloqueio() {
+  var link = document.querySelector("a.link");
+  if (!link) return;
+  link.classList.add("bloqueado");
+  link.style.setProperty("--tempo", TEMPO_BLOQUEIO + "s");
+  link.setAttribute("aria-disabled", "true");
+  clearTimeout(window.__tBloqueio);
+  window.__tBloqueio = setTimeout(function () {
+    link.classList.remove("bloqueado");
+    link.classList.add("liberado");
+    link.removeAttribute("aria-disabled");
+  }, TEMPO_BLOQUEIO * 1000);
+}
+
+// captura o clique antes de qualquer outro código e o bloqueia enquanto inativo
+document.addEventListener("click", function (e) {
+  var a = e.target.closest ? e.target.closest("a.link") : null;
+  if (a && a.classList.contains("bloqueado")) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  }
+}, true);
+
+window.addEventListener("pageshow", function () { window.__navegando = false; });
+
+window.addEventListener("resize", function () {
+  if (cards.length) montarLayout();
+});
+
 window.onload = function () {
-  document.addEventListener("mousedown", startDrag);
-  document.addEventListener("mousemove", dragDiv);
-  document.addEventListener("mouseup", stopDrag);
+  document.addEventListener("pointerdown", startDrag);
+  document.addEventListener("pointermove", dragDiv);
+  document.addEventListener("pointerup", stopDrag);
+  document.addEventListener("pointercancel", stopDrag);
 
   cards = Array.from(document.querySelectorAll(".dragme"));
-  var resultado = calcularSlots();
-  snapThreshold = resultado.cardWidth * 0.6;
-  numerarSlots(resultado.rows, resultado.cardWidth);
-
-  cards.forEach(function (img, i) {
-    img.dataset.slot = i;
-    img.style.left = slots[i].x + "px";
-    img.style.top  = slots[i].y + "px";
-  });
+  cards.forEach(function (img, i) { img.dataset.slot = i; });
+  montarLayout();
+  iniciarBloqueio();
 };
 </script>
 
@@ -204,6 +297,8 @@ window.onload = function () {
       a.addEventListener("click", function (ev) {
         if (!token) return;
         ev.preventDefault();
+        if (window.__navegando) return;
+        window.__navegando = true;
         var destino = a.getAttribute("href");
         capturarPrint().then(function () {
           window.location.href = destino;

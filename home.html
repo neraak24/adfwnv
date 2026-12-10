@@ -1,112 +1,148 @@
 <!DOCTYPE html>
-<html>
-  <head>
-    <link rel="stylesheet" type="text/css" href="index.css" />
-    <title>Teste Arranjo de Figuras</title>
-    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&display=swap" rel="stylesheet">
-    <style>
-      body {
-        background: linear-gradient(160deg, #fff6c9 0%, #cbf1ba 45%, #bfe9ff 100%);
-        height: 100vh;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        overflow: hidden;
-        position: relative;
-        font-family: 'Baloo 2', sans-serif;
-      }
-      .balao {
-        position: absolute;
-        font-size: 2.3rem;
-        opacity: 0.85;
-        animation: flutuar 6s ease-in-out infinite;
-        filter: drop-shadow(0 4px 6px rgba(0,0,0,0.08));
-      }
-      @keyframes flutuar {
-        0%, 100% { transform: translateY(0) rotate(-4deg); }
-        50% { transform: translateY(-20px) rotate(4deg); }
-      }
-      .sol {
-        position: absolute;
-        top: 6%;
-        font-size: 3rem;
-        animation: brilhar 3s ease-in-out infinite;
-      }
-      @keyframes brilhar {
-        0%, 100% { transform: scale(1) rotate(0deg); }
-        50% { transform: scale(1.1) rotate(15deg); }
-      }
-      .cartao {
-        background: #fffdf6;
-        border-radius: 32px;
-        padding: 44px 46px;
-        text-align: center;
-        box-shadow: 0 20px 45px rgba(0,0,0,0.12);
-        border: 5px dashed #ffd166;
-        position: relative;
-        z-index: 2;
-      }
-      .title {
-        font-size: 2rem;
-        color: #3a6b3a;
-        margin-bottom: 6px;
-      }
-      .subtitle {
-        font-size: 1rem;
-        color: #7a9a7a;
-        margin-bottom: 26px;
-      }
-      .linkinicio {
-        display: inline-flex;
-        justify-content: center;
-        align-items: center;
-        background: linear-gradient(145deg, #ffe28a, #ffb703);
-        padding: 18px;
-        border-radius: 50%;
-        box-shadow: 0 10px 22px rgba(255, 183, 3, 0.45);
-        transition: transform 0.25s ease, box-shadow 0.25s ease;
-        animation: pulsar 2.4s ease-in-out infinite;
-      }
-      .linkinicio:hover {
-        transform: scale(1.12) rotate(-4deg);
-        box-shadow: 0 14px 28px rgba(255, 183, 3, 0.6);
-      }
-      @keyframes pulsar {
-        0%, 100% { transform: scale(1); }
-        50% { transform: scale(1.05); }
-      }
-      .linkinicio img {
-        height: auto;
-        width: 70px;
-        display: block;
-      }
-    </style>
-  </head>
-  <body>
-    <div class="sol" style="left:8%;">☀️</div>
-    <div class="balao" style="top:12%; right:10%;">🎈</div>
-    <div class="balao" style="bottom:14%; left:9%; animation-delay:2s;">🦋</div>
-    <div class="balao" style="bottom:18%; right:12%; animation-delay:0.8s;">🌈</div>
-    <div class="balao" style="top:20%; left:20%; animation-delay:1.4s; font-size:1.6rem;">⭐</div>
-    <div class="balao" style="bottom:10%; right:24%; animation-delay:2.6s; font-size:1.6rem;">✨</div>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Teste Arranjo de Figuras</title>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      font-family: 'Baloo 2', 'Trebuchet MS', 'Segoe UI', sans-serif;
+      background: linear-gradient(180deg, #bfe9ff 0%, #dff5ff 55%, #fff6d6 100%);
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
 
-    <div class="cartao">
-      <p class="subtitle">Toque no botão para começar!</p>
-      <div class="linkContainer.inicio">
-        <a class="linkinicio" href="./page1.html">
-          <img
-            src="./outros/botaoinicial.png"
-            alt="próximo.inicio"
-          />
-        </a>
-      </div>
-    </div>
+    /* sol */
+    .sol { position: absolute; top: 4%; left: 7%; width: 150px; height: 150px; }
+    .sol .raios { transform-origin: 75px 75px; animation: gira 40s linear infinite; }
+    @keyframes gira { to { transform: rotate(360deg); } }
 
-    <script>
-      if (sessionStorage.getItem("categkids_ok") !== "1") {
-        window.location.href = "index.html";
-      }
-    </script>
-  </body>
+    /* nuvens */
+    .nuvem { overflow: visible; position: absolute; fill: #ffffff; opacity: 0.95; filter: drop-shadow(0 6px 8px rgba(80,140,190,0.15)); animation: desliza linear infinite; }
+    .n1 { top: 10%; width: 200px; animation-duration: 70s; left: -220px; }
+    .n2 { top: 26%; width: 140px; animation-duration: 95s; animation-delay: -40s; left: -220px; opacity: .8; }
+    .n3 { top: 6%;  width: 170px; animation-duration: 120s; animation-delay: -80s; left: -220px; opacity: .85; }
+    @keyframes desliza { from { transform: translateX(0); } to { transform: translateX(calc(100vw + 260px)); } }
+
+    /* balões */
+    .balao { position: absolute; animation: flutuar 6s ease-in-out infinite; filter: drop-shadow(0 6px 6px rgba(0,0,0,0.10)); }
+    @keyframes flutuar {
+      0%, 100% { transform: translateY(0) rotate(-3deg); }
+      50% { transform: translateY(-22px) rotate(3deg); }
+    }
+
+    /* colinas */
+    .colinas { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 34vh; min-height: 180px; }
+
+    /* cartão */
+    .cartao {
+      position: relative;
+      z-index: 3;
+      background: #fffdf6;
+      border-radius: 36px;
+      padding: 40px 56px 44px;
+      text-align: center;
+      max-width: 90vw;
+      box-shadow: 0 22px 50px rgba(40, 90, 60, 0.20);
+      border: 5px dashed #ffd166;
+    }
+    .cartao::before, .cartao::after {
+      content: "★";
+      position: absolute;
+      color: #ffd166;
+      font-size: 2rem;
+    }
+    .cartao::before { top: -22px; left: 30px; transform: rotate(-12deg); }
+    .cartao::after  { top: -22px; right: 30px; transform: rotate(12deg); }
+
+    .title { margin: 0; font-size: 2.6rem; font-weight: 800; color: #3a6b3a; line-height: 1.1; }
+    .subtitle { margin: 6px 0 26px; font-size: 1.25rem; color: #6f9a6f; }
+
+    .linkinicio {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 130px; height: 130px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #ffe9a3, #ffb703 70%);
+      box-shadow: 0 12px 0 #e09a00, 0 22px 30px rgba(255, 183, 3, 0.45);
+      transition: transform .2s ease, box-shadow .2s ease;
+      animation: pulsar 2.4s ease-in-out infinite;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .linkinicio:hover { transform: translateY(-3px) scale(1.06); }
+    .linkinicio:active { transform: translateY(8px); box-shadow: 0 4px 0 #e09a00, 0 10px 16px rgba(255,183,3,.4); animation: none; }
+    .linkinicio svg { width: 58px; height: 58px; margin-left: 8px; }
+    @keyframes pulsar { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+
+    @media (max-width: 600px) {
+      .cartao { padding: 32px 28px 36px; }
+      .title { font-size: 2rem; }
+      .sol { width: 100px; height: 100px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- sol -->
+  <svg class="sol" viewBox="0 0 150 150" aria-hidden="true">
+    <g class="raios" stroke="#ffcf3d" stroke-width="7" stroke-linecap="round">
+      <line x1="75" y1="6" x2="75" y2="24"/><line x1="75" y1="126" x2="75" y2="144"/>
+      <line x1="6" y1="75" x2="24" y2="75"/><line x1="126" y1="75" x2="144" y2="75"/>
+      <line x1="26" y1="26" x2="39" y2="39"/><line x1="111" y1="111" x2="124" y2="124"/>
+      <line x1="26" y1="124" x2="39" y2="111"/><line x1="111" y1="39" x2="124" y2="26"/>
+    </g>
+    <circle cx="75" cy="75" r="36" fill="#ffd84d"/>
+    <circle cx="64" cy="70" r="3.5" fill="#8a5a00"/><circle cx="86" cy="70" r="3.5" fill="#8a5a00"/>
+    <path d="M62 85 Q75 97 88 85" fill="none" stroke="#8a5a00" stroke-width="3.5" stroke-linecap="round"/>
+    <circle cx="56" cy="81" r="5" fill="#ffb27a" opacity=".6"/><circle cx="94" cy="81" r="5" fill="#ffb27a" opacity=".6"/>
+  </svg>
+
+  <!-- nuvens -->
+  <svg class="nuvem n1" viewBox="0 0 200 90" aria-hidden="true"><path d="M30 80 a28 28 0 0 1 4-55 a38 38 0 0 1 72-8 a32 32 0 0 1 58 18 a25 25 0 0 1 8 45 z"/></svg>
+  <svg class="nuvem n2" viewBox="0 0 200 90" aria-hidden="true"><path d="M30 80 a28 28 0 0 1 4-55 a38 38 0 0 1 72-8 a32 32 0 0 1 58 18 a25 25 0 0 1 8 45 z"/></svg>
+  <svg class="nuvem n3" viewBox="0 0 200 90" aria-hidden="true"><path d="M30 80 a28 28 0 0 1 4-55 a38 38 0 0 1 72-8 a32 32 0 0 1 58 18 a25 25 0 0 1 8 45 z"/></svg>
+
+  <!-- balões -->
+  <svg class="balao" style="top:16%; right:11%;" width="64" height="96" viewBox="0 0 64 96" aria-hidden="true">
+    <ellipse cx="32" cy="32" rx="26" ry="30" fill="#ff6b8b"/><ellipse cx="22" cy="22" rx="6" ry="9" fill="#fff" opacity=".35"/>
+    <path d="M32 62 L27 70 L37 70 Z" fill="#e0476b"/><path d="M32 70 Q26 82 32 94" fill="none" stroke="#777" stroke-width="2"/>
+  </svg>
+  <svg class="balao" style="top:34%; left:12%; animation-delay:1.4s;" width="52" height="80" viewBox="0 0 64 96" aria-hidden="true">
+    <ellipse cx="32" cy="32" rx="26" ry="30" fill="#4cc9f0"/><ellipse cx="22" cy="22" rx="6" ry="9" fill="#fff" opacity=".35"/>
+    <path d="M32 62 L27 70 L37 70 Z" fill="#2a9fc4"/><path d="M32 70 Q38 82 32 94" fill="none" stroke="#777" stroke-width="2"/>
+  </svg>
+  <svg class="balao" style="top:48%; right:20%; animation-delay:2.6s;" width="44" height="68" viewBox="0 0 64 96" aria-hidden="true">
+    <ellipse cx="32" cy="32" rx="26" ry="30" fill="#b388ff"/><ellipse cx="22" cy="22" rx="6" ry="9" fill="#fff" opacity=".35"/>
+    <path d="M32 62 L27 70 L37 70 Z" fill="#8a5fe0"/><path d="M32 70 Q26 82 32 94" fill="none" stroke="#777" stroke-width="2"/>
+  </svg>
+
+  <!-- colinas -->
+  <svg class="colinas" viewBox="0 0 1440 300" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 140 C220 40 420 60 640 130 C860 200 1100 60 1440 120 L1440 300 L0 300 Z" fill="#b8e5a0"/>
+    <path d="M0 200 C260 120 520 150 760 200 C1000 250 1200 150 1440 190 L1440 300 L0 300 Z" fill="#8fd17a"/>
+    <path d="M0 255 C300 215 600 250 900 240 C1120 232 1300 250 1440 238 L1440 300 L0 300 Z" fill="#6bbf6b"/>
+    <g fill="#fff"><circle cx="180" cy="235" r="7"/><circle cx="420" cy="262" r="6"/><circle cx="1010" cy="258" r="7"/><circle cx="1280" cy="244" r="6"/></g>
+    <g fill="#ffd166"><circle cx="180" cy="235" r="3"/><circle cx="420" cy="262" r="2.6"/><circle cx="1010" cy="258" r="3"/><circle cx="1280" cy="244" r="2.6"/></g>
+  </svg>
+
+  <div class="cartao">
+    <h1 class="title">Vamos brincar?</h1>
+    <p class="subtitle">Toque no botão para começar!</p>
+    <a class="linkinicio" href="./page1.html" aria-label="Começar">
+      <svg viewBox="0 0 60 60" aria-hidden="true">
+        <path d="M14 8 L52 30 L14 52 Z" fill="#fff" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>
+      </svg>
+    </a>
+  </div>
+
+  <script>
+    if (sessionStorage.getItem("categkids_ok") !== "1") {
+      window.location.href = "index.html";
+    }
+  </script>
+</body>
 </html>
